@@ -1,0 +1,1 @@
+05/05 -> Added NsegMin as parameter, Changed IsCylinderTube using the new angle parameter. Added the function to calculate the new angle par also in the class and math_utilities, excluded the injector from the calculations in the shower class

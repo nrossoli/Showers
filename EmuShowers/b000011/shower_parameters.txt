@@ -1,0 +1,15 @@
+------------------------------------------------------------
+Run timestamp: 2026-05-08 16:52:21.537476
+Radius          = 100
+Angle           = 0.01
+Impact          = 50
+Convergence     = 1000000.0
+NPlates         = 20
+NSegMin         = 1
+StartingPlate   = 0
+ConnectionDR    = 80.0
+ConnectionDT    = 0.016
+NPropagation    = 3
+DebugLevel      = 1
+------------------------------------------------------------
+
