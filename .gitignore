@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# ROOT
+*.root
+*.csv
+*.npy
+*.pkl
+
+# Plots and output
+output/
+outputs/
+plots/
+*.png
+*.pdf
+
+# Logs and temporary files
+*.log
+*.out
+*.err
+*.tmp
+*~
+
+# Editors
+.vscode/
+
+# Operating systems
