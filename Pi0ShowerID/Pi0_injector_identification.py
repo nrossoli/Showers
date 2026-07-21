@@ -36,7 +36,7 @@ class InjectorFit_and_GlobalData:
         self.directory = directory
 
     def read_nuShower_csv(self):
-        file = f"/eos/user/t/tismith/SWAN_projects/Pi0_studies/HS_Files/emulsionMC_{self.directory}_HS.csv"
+        file = f"/eos/user/t/tismith/SWAN_projects/Pi0_studies/HS_Files/emulsionMC_{self.directory}_pi0.csv"
         df = pd.read_csv(file, index_col=0)
         df["dir"] = self.directory
         df["start_pos"] = df["start_pos"].apply(literal_eval)
@@ -194,9 +194,9 @@ class InjectorFit_and_GlobalData:
 
     def save_globaldata(self):
         print("Starting save_globaldata function.")
-        df = self.read_nuShower_csv() 
-        print("Starting get_primaryPi_shower function.")
-        pi0_shower = HS.get_primaryPi_shower(df)
+        pi0_shower = self.read_nuShower_csv() 
+        # print("Starting get_primaryPi_shower function.")
+        # pi0_shower = HS.get_primaryPi_shower(df)
         GS_temp = self.get_gamma_showers(pi0_shower) #saves the trackIDs of entire shower and tags gamma showers
         pi0_shower = self.get_showerIDs(pi0_shower, GS_temp) #adds the showerIDs to the df
         pi0_shower = pi0_shower[pi0_shower["is_primaryPi0_shower"] == True]
