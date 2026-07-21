@@ -185,8 +185,8 @@ class root2csv_HTCondor:
 
         return data_points
 
-    def get_nuShower(self, data_event):
-        def get_Shower_fromNu(shower, primary_id=0): #this only gets a small fraction of the shower, but can be used as starting point
+    def get_nuShower(self, data_event): #gets everything coming from the nue that doesn't belong to the electron shower
+        def get_Shower_fromNu(shower, primary_id=0): 
             data_dict = {1: [primary_id]}
             ids_list = []
             for i in range(1,100):
@@ -204,6 +204,29 @@ class root2csv_HTCondor:
         mask = (data_event["TrackID"].isin(ids_list_primary))
         
         return data_event[mask]
+
+    def get_primaryPi_shower(self, data): #identify tracks belonging to all particles of the primary pi0 with the highest energy  
+        dfs_list = []
+        for event, group in data.groupby("Eventnumber"):
+            primary_Pi0s = group[(group["MotherID"]==0)&(group["pdg_code"]==111)]
+            if primary_Pi0s.empty: continue
+            primary_trackid = primary_Pi0s.at[primary_Pi0s["pz"].idxmax(), "TrackID"]
+            primary = primary_Pi0s[primary_Pi0s["TrackID"] == primary_trackid]
+            HS_rest = group[group["TrackID"]!=primary_trackid]
+
+            pi0_shower = {1: [primary_trackid]}
+            for i in range(1,500):
+                if pi0_shower.get(i):
+                    parents_pi0 = pi0_shower[i]
+                    daughters_pi0 = [int(x) for x in HS_rest.loc[HS_rest["MotherID"].isin(parents_pi0), "TrackID"].unique()]
+
+                    if daughters_pi0:
+                        pi0_shower[i+1] = daughters_pi0
+            pi0_shower_list = [item for sublist in pi0_shower.values() for item in sublist]
+            data_pi_shower = group[group["TrackID"].isin(pi0_shower_list)]
+            dfs_list.append(data_pi_shower)
+            
+        return pd.concat(dfs_list, ignore_index=True)
 
     def get_eShower(self, data_event):
         def get_Shower_frome(shower, primary_id=1): #this only gets a small fraction of the shower, but can be used as starting point
@@ -245,15 +268,17 @@ class root2csv_HTCondor:
         df = df[df["TrackID"]>=0]
         df["film"] = df["detectorID"].astype("Int64")-21000
         # data_nuShower = df.groupby("Eventnumber", group_keys=False).apply(self.get_nuShower)
+        data_pi0shower = self.get_primaryPi_shower(df)
         # data_nuShower["HitsPerTrack"] = data_nuShower.groupby(["Eventnumber", "TrackID"])["TrackID"].transform("size")
-        # df_return = pd.concat([data_nuShower, temp], ignore_index=True)
-        # df_return.to_csv(f"/eos/user/t/tismith/SWAN_projects/Pi0_studies/HS_Files/{filename}_HS.csv")
-        # print(f"Saved csv data to {filename}_HS.csv! Whoooop")
+        df_return = pd.concat([data_pi0shower, temp], ignore_index=True)
+        df_return.to_csv(f"/eos/user/t/tismith/SWAN_projects/Pi0_studies/HS_Files/{filename}_pi0.csv")
+        print(f"Saved csv data to {filename}_HS.csv! Whoooop")
 
         #get e shower
         data_eShower = df.groupby("Eventnumber", group_keys=False).apply(self.get_eShower)
+        data_eShower = data_eShower[data_eShower["pdg_code"]!=22] #remove photons
         df_return = pd.concat([data_eShower, temp], ignore_index=True)
-        df_return.to_csv(f"/eos/user/t/tismith/SWAN_projects/emulsion_EMshower_studies/HTCondor_output/emulsionMC_{self.directory}_EM.csv")
+        df_return.to_csv(f"/eos/user/t/tismith/SWAN_projects/emulsion_EMshower_studies/HTCondor_output/emulsionMC_{self.directory}_EM_test.csv")
         print(f"Saved csv data to emulsionMC_{self.directory}_EM.csv! Whoooop")
 
 r2c = root2csv_HTCondor(second_last_dir)
